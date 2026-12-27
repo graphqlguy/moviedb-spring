@@ -29,6 +29,16 @@ type Movie {
     posterUrl: String
     "Identifier of this movie in The Movie Database (TMDB)"
     tmdbId: Int
+    directors: [Person!]!
+    cast: [MovieCast!]!
+}
+
+"One acting credit: who played which character in which movie"
+type MovieCast {
+    id: ID!
+    characterName: String!
+    person: Person!
+    movie: Movie!
 }
 
 enum Genre {
@@ -88,6 +98,8 @@ type Person {
     birthYear: Int
     biography: String
     photoUrl: String
+    directedMovies: [Movie!]!
+    movieCastCredits: [MovieCast!]!
 }
 
 type PersonPage {
