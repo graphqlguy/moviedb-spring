@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: moviedb
+  threads:
+    virtual:
+      # Sibling fields then load side by side instead of one after another
+      enabled: true
   datasource:
     url: jdbc:h2:mem:moviedb;DB_CLOSE_DELAY=-1
     username: sa
@@ -26,6 +30,12 @@ spring:
       # A remote API that hangs must not hold our requests forever
       connect-timeout: 5s
       read-timeout: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics
 
 jwt:
   # A demo key. A real application reads it from the environment.
