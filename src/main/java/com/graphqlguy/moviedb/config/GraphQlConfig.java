@@ -8,6 +8,8 @@ import org.springframework.graphql.execution.RuntimeWiringConfigurer;
 import org.springframework.graphql.server.TimeoutWebGraphQlInterceptor;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class GraphQlConfig {
@@ -30,8 +32,17 @@ public class GraphQlConfig {
     @Bean
     MaxQueryComplexityInstrumentation queryComplexity() {
         return new MaxQueryComplexityInstrumentation(5_000, (field, childComplexity) -> {
-            int items = field.getArguments().get("size") instanceof Integer size ? size : 1;
-            return 1 + items * childComplexity;
+            Map<String, Object> arguments = field.getArguments();
+            int items = 1;
+            if (arguments.get("size") instanceof Integer size) {
+                items = size;
+            } else if (arguments.get("first") instanceof Integer first) {
+                items = first;
+            } else if (arguments.get("ids") instanceof List<?> ids) {
+                items = ids.size();
+            }
+            // @range runs later, so a negative or huge number can still arrive here
+            return 1 + Math.clamp(items, 1, 100) * childComplexity;
         });
     }
 }

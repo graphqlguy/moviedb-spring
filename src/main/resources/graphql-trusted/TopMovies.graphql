@@ -1,0 +1,5 @@
+query TopMovies($size: Int!) {
+  movies(size: $size, sort: { field: RATING }) {
+    content { title rating }
+  }
+}
