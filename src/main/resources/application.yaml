@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: moviedb
+  datasource:
+    url: jdbc:h2:mem:moviedb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  jpa:
+    # Every query loads what it needs inside its own transaction
+    open-in-view: false
+  http:
+    clients:
+      # A remote API that hangs must not hold our requests forever
+      connect-timeout: 5s
+      read-timeout: 10s
+
+jwt:
+  # A demo key. A real application reads it from the environment.
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  expiration: 24h
+
+demo:
+  # Artificial delay of every service call; the "slow" profile raises it
+  latency: 0s
+
+tmdb:
+  # API Read Access Token (v4); the application also runs without one
+  api-key: ${TMDB_API_KEY:}
+  base-url: https://api.themoviedb.org/3
+  image-base-url: https://image.tmdb.org/t/p/w500

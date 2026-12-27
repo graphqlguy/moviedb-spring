@@ -1,0 +1,7 @@
+# Makes the cost of every service call visible: one second each, with the SQL in the log
+spring:
+  jpa:
+    show-sql: true
+
+demo:
+  latency: 1s
