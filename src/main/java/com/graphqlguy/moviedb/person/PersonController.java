@@ -2,6 +2,7 @@ package com.graphqlguy.moviedb.person;
 
 import com.graphqlguy.moviedb.movie.Movie;
 import com.graphqlguy.moviedb.movie.MovieCast;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
@@ -65,7 +66,7 @@ public class PersonController {
     }
 
     @MutationMapping
-    Person createPerson(@Argument CreatePersonInput input) {
+    Person createPerson(@Argument @Valid CreatePersonInput input) {
         return personService.createPerson(input);
     }
 

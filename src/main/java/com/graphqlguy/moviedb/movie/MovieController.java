@@ -2,6 +2,7 @@ package com.graphqlguy.moviedb.movie;
 
 import graphql.GraphqlErrorBuilder;
 import graphql.execution.DataFetcherResult;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -50,12 +51,12 @@ public class MovieController {
     }
 
     @MutationMapping
-    Movie createMovie(@Argument CreateMovieInput input) {
+    Movie createMovie(@Argument @Valid CreateMovieInput input) {
         return movieService.createMovie(input);
     }
 
     @MutationMapping
-    Movie updateMovie(@Argument UpdateMovieInput input) {
+    Movie updateMovie(@Argument @Valid UpdateMovieInput input) {
         return movieService.updateMovie(input);
     }
 

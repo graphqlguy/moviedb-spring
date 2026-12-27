@@ -1,3 +1,6 @@
+"The value must lie between min and max, both included"
+directive @range(min: Int! = 0, max: Int! = 2147483647) on ARGUMENT_DEFINITION
+
 type Query {
     "Every movie in the catalogue"
     moviesAll: [Movie!]! @deprecated(reason: "Returns the whole catalogue. Use `movies`.")
@@ -7,15 +10,18 @@ type Query {
     movies(
         filter: MovieFilter
         "Zero-based page number"
-        page: Int! = 0
-        size: Int! = 10
+        page: Int! = 0 @range
+        size: Int! = 10 @range(min: 1, max: 100)
         sort: MovieSort! = {}
     ): MoviePage!
     "The movies with these ids. Unknown ids are reported as an error next to the found movies."
     moviesByIds(ids: [ID!]!): [Movie!]!
     person(id: ID!): Person
     "People in alphabetical order, one page at a time"
-    people(page: Int! = 0, size: Int! = 20): PersonPage!
+    people(
+        page: Int! = 0 @range
+        size: Int! = 20 @range(min: 1, max: 100)
+    ): PersonPage!
 }
 
 type Mutation {
