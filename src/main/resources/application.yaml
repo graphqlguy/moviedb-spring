@@ -18,6 +18,9 @@ spring:
     graphiql:
       # The in-browser query editor at /graphiql
       enabled: true
+    websocket:
+      # Subscriptions over WebSocket share the URL of queries and mutations
+      path: /graphql
   http:
     clients:
       # A remote API that hangs must not hold our requests forever

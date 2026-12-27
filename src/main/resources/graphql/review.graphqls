@@ -8,6 +8,11 @@ extend type Mutation {
     deleteReview(id: ID!): DeleteReviewResponse!
 }
 
+type Subscription {
+    "Every new review, or only the reviews of one movie"
+    reviewAdded(movieId: ID): Review!
+}
+
 type Review {
     id: ID!
     "From 1 to 10"

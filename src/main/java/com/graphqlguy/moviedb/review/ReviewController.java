@@ -9,8 +9,10 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
+import org.springframework.graphql.data.method.annotation.SubscriptionMapping;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import reactor.core.publisher.Flux;
 
 import java.security.Principal;
 import java.util.List;
@@ -21,6 +23,7 @@ import java.util.Map;
 public class ReviewController {
 
     private final ReviewService reviewService;
+    private final ReviewPublisher reviewPublisher;
 
     @BatchMapping
     List<List<Review>> reviews(List<Movie> movies) {
@@ -64,5 +67,12 @@ public class ReviewController {
     @PreAuthorize("isAuthenticated()")
     DeleteReviewResponse deleteReview(@Argument Long id, Principal principal) {
         return reviewService.deleteReview(id, principal.getName());
+    }
+
+    @SubscriptionMapping
+    Flux<Review> reviewAdded(@Argument Long movieId) {
+        return reviewPublisher.reviews()
+                .filter(review -> movieId == null
+                        || review.getMovie() != null && movieId.equals(review.getMovie().getId()));
     }
 }
