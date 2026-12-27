@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.graphql.data.ArgumentValue;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,11 +97,11 @@ public class MovieService {
         applyIfPresent(input.title(), movie::setTitle);
         applyIfPresent(input.releaseYear(), movie::setReleaseYear);
         applyIfPresent(input.genre(), movie::setGenre);
-        applyIfPresent(input.rating(), movie::setRating);
-        applyIfPresent(input.runtime(), movie::setRuntime);
-        applyIfPresent(input.plot(), movie::setPlot);
-        applyIfPresent(input.posterUrl(), movie::setPosterUrl);
-        applyIfPresent(input.tmdbId(), movie::setTmdbId);
+        applyUnlessOmitted(input.rating(), movie::setRating);
+        applyUnlessOmitted(input.runtime(), movie::setRuntime);
+        applyUnlessOmitted(input.plot(), movie::setPlot);
+        applyUnlessOmitted(input.posterUrl(), movie::setPosterUrl);
+        applyUnlessOmitted(input.tmdbId(), movie::setTmdbId);
 
         return movieRepository.save(movie);
     }
@@ -108,6 +109,12 @@ public class MovieService {
     private <T> void applyIfPresent(final T value, final Consumer<T> setter) {
         if (value != null) {
             setter.accept(value);
+        }
+    }
+
+    private <T> void applyUnlessOmitted(final ArgumentValue<T> argument, final Consumer<T> setter) {
+        if (!argument.isOmitted()) {
+            setter.accept(argument.value());
         }
     }
 

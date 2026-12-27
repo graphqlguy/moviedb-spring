@@ -16,6 +16,17 @@ type Query {
     people(page: Int! = 0, size: Int! = 20): PersonPage!
 }
 
+type Mutation {
+    createMovie(input: CreateMovieInput!): Movie!
+    "Changes only the fields present in the input"
+    updateMovie(input: UpdateMovieInput!): Movie!
+    deleteMovie(id: ID!): DeleteMovieResponse!
+    createPerson(input: CreatePersonInput!): Person!
+    updatePerson(input: UpdatePersonInput!): Person!
+    "With force: true, the person's credits are removed first"
+    deletePerson(id: ID!, force: Boolean! = false): DeletePersonResponse!
+}
+
 type Movie {
     id: ID!
     title: String!
@@ -108,4 +119,59 @@ type PersonPage {
     totalPages: Int!
     currentPage: Int!
     size: Int!
+}
+
+input CreateMovieInput {
+    title: String!
+    releaseYear: Int!
+    genre: Genre!
+    rating: Float
+    runtime: Int
+    plot: String
+    posterUrl: String
+    tmdbId: Int
+}
+
+"An omitted field keeps its value. A null clears rating, runtime, plot, posterUrl and tmdbId."
+input UpdateMovieInput {
+    id: ID!
+    title: String
+    releaseYear: Int
+    genre: Genre
+    rating: Float
+    runtime: Int
+    plot: String
+    posterUrl: String
+    tmdbId: Int
+}
+
+type DeleteMovieResponse {
+    success: Boolean!
+    message: String!
+    deletedId: ID
+}
+
+input CreatePersonInput {
+    name: String!
+    birthYear: Int
+    countryCode: String
+}
+
+input UpdatePersonInput {
+    id: ID!
+    name: String
+    birthYear: Int
+    countryCode: String
+}
+
+type DeletePersonResponse {
+    success: Boolean!
+    "Why the person was kept; null after a successful delete"
+    error: DeletePersonError
+    deletedId: ID
+}
+
+enum DeletePersonError {
+    LINKED_TO_MOVIE
+    LINKED_TO_TV_SHOW
 }
