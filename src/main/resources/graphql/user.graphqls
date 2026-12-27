@@ -1,0 +1,33 @@
+extend type Mutation {
+    login(input: LoginInput!): AuthResponse!
+    "Creates a USER account and signs it in"
+    register(input: RegisterInput!): AuthResponse!
+}
+
+input LoginInput {
+    username: String!
+    password: String!
+}
+
+input RegisterInput {
+    username: String!
+    email: String!
+    password: String!
+}
+
+type AuthResponse {
+    "Send it back in the Authorization header: Bearer <token>"
+    token: String!
+    user: User!
+}
+
+type User {
+    id: ID!
+    username: String!
+    role: Role!
+}
+
+enum Role {
+    USER
+    ADMIN
+}
