@@ -1,0 +1,50 @@
+extend type Query {
+    tvShow(id: ID!): TvShow
+    "TV shows, newest first, one page at a time"
+    tvShows(
+        page: Int! = 0 @range
+        size: Int! = 10 @range(min: 1, max: 100)
+    ): TvShowPage!
+}
+
+type TvShow implements Content {
+    id: ID!
+    title: String!
+    genre: Genre
+    rating: Float
+    posterUrl: String
+    startYear: Int!
+    "Null while the show is still running"
+    endYear: Int
+    seasons: Int
+    plot: String
+    creators: [Person!]!
+    cast: [TvShowCast!]!
+    episodes: [Episode!]!
+}
+
+type TvShowCast {
+    id: ID!
+    characterName: String!
+    person: Person!
+    tvShow: TvShow!
+}
+
+type Episode {
+    id: ID!
+    seasonNumber: Int!
+    episodeNumber: Int!
+    title: String!
+    overview: String
+    "Runtime in minutes"
+    runtime: Int
+    airYear: Int
+}
+
+type TvShowPage {
+    content: [TvShow!]!
+    totalElements: Int!
+    totalPages: Int!
+    currentPage: Int!
+    size: Int!
+}

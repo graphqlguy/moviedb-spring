@@ -2,6 +2,8 @@ package com.graphqlguy.moviedb.person;
 
 import com.graphqlguy.moviedb.movie.Movie;
 import com.graphqlguy.moviedb.movie.MovieCast;
+import com.graphqlguy.moviedb.tvshow.TvShow;
+import com.graphqlguy.moviedb.tvshow.TvShowCast;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -59,6 +61,24 @@ public class PersonController {
     @BatchMapping
     List<List<MovieCast>> movieCastCredits(List<Person> people) {
         Map<Long, List<MovieCast>> creditsByPersonId = personService.findMovieCastCreditsByPersonIds(
+                people.stream().map(Person::getId).toList());
+        return people.stream()
+                .map(person -> creditsByPersonId.getOrDefault(person.getId(), List.of()))
+                .toList();
+    }
+
+    @BatchMapping
+    List<List<TvShow>> createdShows(List<Person> people) {
+        Map<Long, List<TvShow>> showsByPersonId = personService.findCreatedShowsByPersonIds(
+                people.stream().map(Person::getId).toList());
+        return people.stream()
+                .map(person -> showsByPersonId.getOrDefault(person.getId(), List.of()))
+                .toList();
+    }
+
+    @BatchMapping
+    List<List<TvShowCast>> tvShowCastCredits(List<Person> people) {
+        Map<Long, List<TvShowCast>> creditsByPersonId = personService.findTvShowCastCreditsByPersonIds(
                 people.stream().map(Person::getId).toList());
         return people.stream()
                 .map(person -> creditsByPersonId.getOrDefault(person.getId(), List.of()))

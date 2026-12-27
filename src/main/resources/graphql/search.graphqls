@@ -1,0 +1,6 @@
+extend type Query {
+    "Movies, people and TV shows whose title or name contains the text"
+    search(query: String!): [SearchResult!]!
+}
+
+union SearchResult = Movie | Person | TvShow
