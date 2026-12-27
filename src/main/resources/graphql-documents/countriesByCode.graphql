@@ -1,0 +1,9 @@
+query CountriesByCode($codes: [String!]!) {
+  countries(filter: { code: { in: $codes } }) {
+    code
+    name
+    emoji
+    capital
+    currency
+  }
+}
