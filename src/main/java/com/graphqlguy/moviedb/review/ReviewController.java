@@ -5,11 +5,15 @@ import com.graphqlguy.moviedb.shared.Content;
 import com.graphqlguy.moviedb.tvshow.TvShow;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
+import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.graphql.data.method.annotation.SubscriptionMapping;
+import org.springframework.graphql.data.query.ScrollSubrange;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import reactor.core.publisher.Flux;
@@ -50,6 +54,12 @@ public class ReviewController {
         return shows.stream()
                 .map(show -> reviewsByShowId.getOrDefault(show.getId(), List.of()))
                 .toList();
+    }
+
+    @QueryMapping
+    Window<Review> latestReviews(ScrollSubrange subrange) {
+        ScrollPosition position = subrange.position().orElse(ScrollPosition.keyset());
+        return reviewService.findLatest(position, subrange.count().orElseThrow());
     }
 
     @SchemaMapping

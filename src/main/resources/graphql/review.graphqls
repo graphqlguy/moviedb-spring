@@ -1,6 +1,11 @@
 "A date and time with an offset, such as 2026-12-27T10:15:30Z"
 scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time.html")
 
+extend type Query {
+    "Every review, newest first"
+    latestReviews(first: Int! = 10 @range(min: 1, max: 50), after: String): ReviewConnection!
+}
+
 extend type Mutation {
     "One review per user and title"
     createReview(input: CreateReviewInput!): Review!
