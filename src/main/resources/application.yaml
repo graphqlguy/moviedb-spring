@@ -14,6 +14,10 @@ spring:
   jpa:
     # Every query loads what it needs inside its own transaction
     open-in-view: false
+  graphql:
+    graphiql:
+      # The in-browser query editor at /graphiql
+      enabled: true
   http:
     clients:
       # A remote API that hangs must not hold our requests forever
