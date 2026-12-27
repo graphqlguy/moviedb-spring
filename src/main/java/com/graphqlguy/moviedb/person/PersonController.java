@@ -2,21 +2,20 @@ package com.graphqlguy.moviedb.person;
 
 import com.graphqlguy.moviedb.movie.Movie;
 import com.graphqlguy.moviedb.movie.MovieCast;
-import com.graphqlguy.moviedb.movie.MovieService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
+import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
 public class PersonController {
 
     private final PersonService personService;
-    private final MovieService movieService;
 
     @QueryMapping
     Person person(@Argument Long id) {
@@ -28,23 +27,39 @@ public class PersonController {
         return personService.findAll(page, size);
     }
 
-    @SchemaMapping
-    List<Person> directors(Movie movie) {
-        return movieService.getDirectors(movie);
+    @BatchMapping
+    List<List<Person>> directors(List<Movie> movies) {
+        Map<Long, List<Person>> directorsByMovieId = personService.findDirectorsByMovieIds(
+                movies.stream().map(Movie::getId).toList());
+        return movies.stream()
+                .map(movie -> directorsByMovieId.getOrDefault(movie.getId(), List.of()))
+                .toList();
     }
 
-    @SchemaMapping
-    List<MovieCast> cast(Movie movie) {
-        return personService.findCast(movie.getId());
+    @BatchMapping
+    List<List<MovieCast>> cast(List<Movie> movies) {
+        Map<Long, List<MovieCast>> castByMovieId = personService.findCastByMovieIds(
+                movies.stream().map(Movie::getId).toList());
+        return movies.stream()
+                .map(movie -> castByMovieId.getOrDefault(movie.getId(), List.of()))
+                .toList();
     }
 
-    @SchemaMapping
-    List<Movie> directedMovies(Person person) {
-        return personService.findDirectedMovies(person);
+    @BatchMapping
+    List<List<Movie>> directedMovies(List<Person> people) {
+        Map<Long, List<Movie>> moviesByPersonId = personService.findDirectedMoviesByPersonIds(
+                people.stream().map(Person::getId).toList());
+        return people.stream()
+                .map(person -> moviesByPersonId.getOrDefault(person.getId(), List.of()))
+                .toList();
     }
 
-    @SchemaMapping
-    List<MovieCast> movieCastCredits(Person person) {
-        return personService.findMovieCastCredits(person.getId());
+    @BatchMapping
+    List<List<MovieCast>> movieCastCredits(List<Person> people) {
+        Map<Long, List<MovieCast>> creditsByPersonId = personService.findMovieCastCreditsByPersonIds(
+                people.stream().map(Person::getId).toList());
+        return people.stream()
+                .map(person -> creditsByPersonId.getOrDefault(person.getId(), List.of()))
+                .toList();
     }
 }
