@@ -3,6 +3,7 @@ package com.graphqlguy.moviedb.movie;
 import graphql.GraphqlErrorBuilder;
 import graphql.execution.DataFetcherResult;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -36,7 +37,8 @@ public class MovieController {
     }
 
     @QueryMapping
-    DataFetcherResult<List<Movie>> moviesByIds(@Argument List<Long> ids, GraphqlErrorBuilder<?> error) {
+    DataFetcherResult<List<Movie>> moviesByIds(@Argument @Size(max = 50) List<Long> ids,
+                                             GraphqlErrorBuilder<?> error) {
         List<Movie> found = movieService.findByIds(ids);
         List<Long> missing = new ArrayList<>(ids);
         missing.removeAll(found.stream().map(Movie::getId).toList());
