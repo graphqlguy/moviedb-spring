@@ -1,11 +1,15 @@
 package com.graphqlguy.moviedb.movie;
 
+import graphql.GraphqlErrorBuilder;
+import graphql.execution.DataFetcherResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -28,6 +32,21 @@ public class MovieController {
     MoviePage movies(@Argument MovieFilter filter, @Argument int page,
                      @Argument int size, @Argument MovieSort sort) {
         return movieService.findMovies(filter, page, size, sort);
+    }
+
+    @QueryMapping
+    DataFetcherResult<List<Movie>> moviesByIds(@Argument List<Long> ids, GraphqlErrorBuilder<?> error) {
+        List<Movie> found = movieService.findByIds(ids);
+        List<Long> missing = new ArrayList<>(ids);
+        missing.removeAll(found.stream().map(Movie::getId).toList());
+
+        var result = DataFetcherResult.<List<Movie>>newResult().data(found);
+        if (!missing.isEmpty()) {
+            result.error(error.errorType(ErrorType.NOT_FOUND)
+                    .message("Movies not found: " + missing)
+                    .build());
+        }
+        return result.build();
     }
 
     @MutationMapping

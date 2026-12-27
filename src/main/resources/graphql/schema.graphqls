@@ -11,6 +11,8 @@ type Query {
         size: Int! = 10
         sort: MovieSort! = {}
     ): MoviePage!
+    "The movies with these ids. Unknown ids are reported as an error next to the found movies."
+    moviesByIds(ids: [ID!]!): [Movie!]!
     person(id: ID!): Person
     "People in alphabetical order, one page at a time"
     people(page: Int! = 0, size: Int! = 20): PersonPage!
