@@ -1,8 +1,19 @@
 type Query {
     "Every movie in the catalogue"
-    moviesAll: [Movie!]!
+    moviesAll: [Movie!]! @deprecated(reason: "Returns the whole catalogue. Use `movies`.")
     "One movie, or null when the id does not exist"
     movie(id: ID!): Movie
+    "Movies that match every given filter, one page at a time"
+    movies(
+        filter: MovieFilter
+        "Zero-based page number"
+        page: Int! = 0
+        size: Int! = 10
+        sort: MovieSort! = {}
+    ): MoviePage!
+    person(id: ID!): Person
+    "People in alphabetical order, one page at a time"
+    people(page: Int! = 0, size: Int! = 20): PersonPage!
 }
 
 type Movie {
@@ -33,4 +44,56 @@ enum Genre {
     THRILLER
     WAR
     WESTERN
+}
+
+type MoviePage {
+    content: [Movie!]!
+    totalElements: Int!
+    totalPages: Int!
+    currentPage: Int!
+    size: Int!
+    hasNext: Boolean!
+}
+
+"Conditions on a movie; a movie must meet all of them"
+input MovieFilter {
+    genre: Genre
+    minRating: Float
+    maxRating: Float
+    minYear: Int
+    maxYear: Int
+    titleContains: String
+}
+
+input MovieSort {
+    field: MovieSortField! = RELEASE_YEAR
+    order: SortOrder! = DESC
+}
+
+enum MovieSortField {
+    TITLE
+    RELEASE_YEAR
+    RATING
+    RUNTIME
+}
+
+enum SortOrder {
+    ASC
+    DESC
+}
+
+type Person {
+    id: ID!
+    name: String!
+    birthYear: Int
+    biography: String
+    photoUrl: String
+}
+
+type PersonPage {
+    content: [Person!]!
+    totalElements: Int!
+    totalPages: Int!
+    currentPage: Int!
+    size: Int!
 }

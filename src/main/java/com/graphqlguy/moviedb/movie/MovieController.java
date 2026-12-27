@@ -22,4 +22,10 @@ public class MovieController {
     Movie movie(@Argument Long id) {
         return movieService.findById(id);
     }
+
+    @QueryMapping
+    MoviePage movies(@Argument MovieFilter filter, @Argument int page,
+                     @Argument int size, @Argument MovieSort sort) {
+        return movieService.findMovies(filter, page, size, sort);
+    }
 }
