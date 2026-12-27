@@ -62,6 +62,9 @@ type Movie implements Content {
     tmdbId: Int
     directors: [Person!]!
     cast: [MovieCast!]!
+    "Newest first"
+    reviews: [Review!]!
+    reviewCount: Int!
 }
 
 "One acting credit: who played which character in which movie"

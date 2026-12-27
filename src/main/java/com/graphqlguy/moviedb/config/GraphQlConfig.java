@@ -12,6 +12,7 @@ public class GraphQlConfig {
     RuntimeWiringConfigurer runtimeWiring() {
         return wiring -> wiring
                 .directive("range", new RangeDirective())
-                .scalar(ExtendedScalars.CountryCode);
+                .scalar(ExtendedScalars.CountryCode)
+                .scalar(ExtendedScalars.DateTime);
     }
 }

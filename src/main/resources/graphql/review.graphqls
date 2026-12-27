@@ -1,0 +1,38 @@
+"A date and time with an offset, such as 2026-12-27T10:15:30Z"
+scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time.html")
+
+extend type Mutation {
+    "One review per user and title"
+    createReview(input: CreateReviewInput!): Review!
+    "For the author of the review and for administrators"
+    deleteReview(id: ID!): DeleteReviewResponse!
+}
+
+type Review {
+    id: ID!
+    "From 1 to 10"
+    score: Int!
+    comment: String
+    createdAt: DateTime!
+    user: User!
+    "The reviewed movie or TV show"
+    content: Content!
+}
+
+input CreateReviewInput {
+    subject: ReviewSubjectInput!
+    "From 1 to 10"
+    score: Int!
+    comment: String
+}
+
+"The title under review: a movie or a TV show"
+input ReviewSubjectInput @oneOf {
+    movieId: ID
+    tvShowId: ID
+}
+
+type DeleteReviewResponse {
+    success: Boolean!
+    deletedId: ID
+}

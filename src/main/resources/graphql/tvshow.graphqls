@@ -21,6 +21,8 @@ type TvShow implements Content {
     creators: [Person!]!
     cast: [TvShowCast!]!
     episodes: [Episode!]!
+    "Newest first"
+    reviews: [Review!]!
 }
 
 type TvShowCast {

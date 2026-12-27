@@ -1,0 +1,26 @@
+extend type Query {
+    "The watch list of the signed-in user"
+    watchlist: [WatchlistItem!]!
+}
+
+extend type Mutation {
+    addToWatchlist(subject: WatchlistSubjectInput!, status: WatchStatus! = WANT_TO_WATCH): WatchlistItem!
+    setWatchStatus(itemId: ID!, status: WatchStatus!): WatchlistItem!
+    removeFromWatchlist(itemId: ID!): Boolean!
+}
+
+type WatchlistItem {
+    id: ID!
+    content: Content!
+    status: WatchStatus!
+}
+
+enum WatchStatus {
+    WANT_TO_WATCH
+    WATCHED
+}
+
+input WatchlistSubjectInput @oneOf {
+    movieId: ID
+    tvShowId: ID
+}

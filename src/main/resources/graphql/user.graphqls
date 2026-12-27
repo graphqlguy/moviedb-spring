@@ -24,6 +24,8 @@ type AuthResponse {
 type User {
     id: ID!
     username: String!
+    "Visible to the user and to administrators; null for everyone else"
+    email: String
     role: Role!
 }
 
